@@ -143,6 +143,38 @@
 .result p::-webkit-scrollbar-track{
     background:#ffeef3;
 }
+#yesDate{
+
+    background:linear-gradient(45deg,#ff4d88,#ff77aa);
+
+    width:140px;
+    height:140px;
+
+    border-radius:50% 50% 45% 45%;
+
+    font-size:22px;
+
+    animation:beat 1s infinite;
+
+    box-shadow:0 0 25px hotpink;
+
+}
+
+@keyframes beat{
+
+0%{transform:scale(1);}
+50%{transform:scale(1.15);}
+100%{transform:scale(1);}
+
+}
+
+#noDate{
+
+position:relative;
+
+transition:.25s;
+
+}
 
 .result p::first-letter{
     color:#ff3b7d;
@@ -160,6 +192,109 @@
                 transform:translateY(0);
             }
         }
+        #yesPage{
+
+display:none;
+
+position:fixed;
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+background:linear-gradient(135deg,#ff8ac6,#ffd6eb,#fff0f7);
+
+overflow:hidden;
+
+z-index:999;
+
+}
+
+.celebrate{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+text-align:center;
+
+}
+
+.big{
+
+font-size:70px;
+
+color:white;
+
+text-shadow:
+0 0 10px hotpink,
+0 0 20px deeppink,
+0 0 40px violet;
+
+animation:pulse 1s infinite;
+
+}
+
+.small{
+
+margin-top:30px;
+
+font-size:28px;
+
+background:none!important;
+
+border:none!important;
+
+box-shadow:none!important;
+
+color:#fff;
+
+text-align:center!important;
+
+}
+
+@keyframes pulse{
+
+0%{transform:scale(1);}
+50%{transform:scale(1.08);}
+100%{transform:scale(1);}
+
+}
+        .heart{
+
+position:absolute;
+
+font-size:35px;
+
+animation:float 8s linear infinite;
+
+pointer-events:none;
+
+}
+
+@keyframes float{
+
+0%{
+
+transform:translateY(100vh) rotate(0deg);
+
+opacity:1;
+
+}
+
+100%{
+
+transform:translateY(-120vh) rotate(360deg);
+
+opacity:0;
+
+}
+
+}
     </style>
 </head>
 
@@ -211,6 +346,82 @@
 
         <p id="summary"></p>
 
+        <div id="afterConfession" style="display:none;margin-top:30px;">
+
+            <button class="yes" onclick="nextPage()">
+                ❤️ Next Page
+            </button>
+
+            <button class="no" onclick="leaveNow()">
+                💔 Leave Now
+            </button>
+
+        </div>
+
+    </div>
+    <div class="result" id="datePage">
+
+        <h2>One Last Question... ❤️</h2>
+
+        <p style="text-align:center;font-size:30px;background:none;border:none;box-shadow:none;">
+            Will you go out with me? 🥺❤️
+        </p>
+
+        <br>
+
+        <div class="buttons">
+
+            <button id="yesDate" onclick="yesDate()">
+                ❤️ YES ❤️
+            </button>
+
+            <button id="noDate"
+                    onmouseover="runAway()">
+                NO 🙈
+            </button>
+
+        </div>
+
+    </div>
+    <div class="result" id="yesPage">
+
+        <div class="celebrate">
+
+            <h1 class="big">
+                :) :)!!<br>
+                :) :)!!<br><br>
+
+                I GUESS ITS A DATE!! ❤️
+            </h1>
+
+            <p class="small">
+                YEYEYEYEYEYEYEYEYEYE. ❤️
+            </p>
+
+        </div>
+
+    </div>
+    <div class="result" id="leavePage">
+
+        <h2>Thank You ❤️</h2>
+
+        <p id="leaveText">
+            I guess this might be it...
+
+            <br><br>
+
+            But I just want you to know that
+            I'll still be here for you if you ever need help.
+
+            <br><br>
+
+            Take care of yourself.
+
+            <br><br>
+
+            ❤️
+        </p>
+
     </div>
 
 </div>
@@ -218,10 +429,9 @@
 <script>
 
     const questions = [
-        "Are you single? ❤️",
-        "Are you seeing some one",
-        "Do you trust me? ❤️"
-    ];
+    "Are you single? ❤️",
+    "Do you trust me? ❤️"
+];
 
     let current = 0;
     let yes = 0;
@@ -229,6 +439,7 @@
 
     let yesScale = 1;
     let noScale = 1;
+    let noAttempts = 0;
 
     const question = document.getElementById("question");
     const bar = document.getElementById("bar");
@@ -259,73 +470,67 @@
 
     }
 
-    function answer(choice){
 
-        // Second question:
-        // "Are you still attached to your ex?"
-        // Correct answer is NO
+function answer(choice){
 
-        if(current === 1){
+    // First question: Are you single?
+    if(current === 0){
 
-            if(choice === "No"){
+        if(choice === "No"){
 
-                no++;
-                current++;
+            noAttempts++;
 
-                if(current < questions.length){
-                    loadQuestion();
-                }else{
-                    finishQuiz();
-                }
+            if(noAttempts < 5){
 
-                return;
+                let x = Math.random() * 300 - 150;
+                let y = Math.random() * 200 - 100;
+
+                noBtn.style.transform =
+                `translate(${x}px, ${y}px) rotate(${Math.random()*30-15}deg)`;
 
             }else{
 
-                // Wrong answer
-                yesScale = Math.max(0.2, yesScale - 0.15);
-                noScale += 0.2;
+                noBtn.style.transform = "translate(0,0)";
+                noBtn.innerHTML = "No 💔";
 
-                yesBtn.style.transform = `scale(${yesScale})`;
-                noBtn.style.transform = `scale(${noScale})`;
-
-                return;
+                alert("Okay... I won't run away anymore 🥺");
 
             }
 
-        }
-
-        // Remaining questions
-        if(choice === "No"){
-
-            no++;
-
-            noScale = Math.max(0.2, noScale - 0.15);
-
-            yesScale += 0.2;
-
-            yesBtn.style.transform = `scale(${yesScale})`;
-            noBtn.style.transform = `scale(${noScale})`;
-
             return;
-
         }
 
-        yes++;
+
+        // Yes clicked
+        current++;
+        loadQuestion();
+        return;
+
+    }
+
+
+    // Other questions
+    if(choice === "Yes"){
 
         current++;
 
         if(current < questions.length){
-
             loadQuestion();
-
         }else{
-
             finishQuiz();
-
         }
 
+    }else{
+
+        let x = Math.random() * 200 - 100;
+        let y = Math.random() * 100 - 50;
+
+        noBtn.style.transform =
+        `translate(${x}px,${y}px)`;
+
     }
+
+}
 
     function finishQuiz(){
 
@@ -334,27 +539,178 @@
         document.getElementById("result").style.display="block";
 
         document.getElementById("summary").innerHTML = `
-            ❤️ Thank you for answering my little quiz! ❤️
-            <br><br>
-            I guess this might be the biggest mistake I'm ever going to make, but there's a saying:"It's better to regret something you did than something you never did." I don't want to keep this to myself any longer.
+❤️ Thank you for answering my little quiz! ❤️
+<br><br>
 
-The last time I thought about telling you, I saw you going out with a guy, so I didn't say anything. But as the days have passed, I haven't been able to keep it to myself anymore. Now that I'm moving farther away from you, I just want to tell you the truth.
+I guess this might be the biggest mistake I'm ever going to make, but there's a saying:
 
-I like you. In fact, I've liked you since the day we first met. I don't know how or why—it just happened.
+<b>"It's better to regret something you did than something you never did."</b>
 
-I don't know if you feel the same way about me, and honestly, I was scared to tell you because I was afraid of losing you as a friend. I was afraid that if things didn't work out, I might not get to meet or even see you again. That's why it took me so long to say this.
+I don't want to keep this to myself any longer.
 
-But now that I'm leaving, I didn't want to go without telling you how I feel. Whatever your answer is, I'll respect it. I just didn't want to spend the rest of my life wondering, "What if?"
+<br><br>
 
-            <br><br>
-            No matter what...
-            <br><br>
-            <b>You'll always have a special place in my heart. ❤️</b>
-        `;
+The last time I wanted to tell you how I felt, I saw you spending time with someone, and I thought maybe it wasn't the right moment. So I kept my feelings to myself.
+
+<br><br>
+
+But as the days have passed, I haven't been able to keep it to myself anymore. Now that I'm moving farther away from you, I just want to tell you the truth.
+
+<br><br>
+
+<b>I like you.</b>
+
+In fact, I've liked you since the day we first met.
+
+I don't know how or why—it just happened.
+
+<br><br>
+
+I don't know if you feel the same way about me, and honestly, I was scared to tell you because I was afraid of losing you as a friend.
+
+I was afraid that if things didn't work out, I might not get to meet or even see you again.
+
+That's why it took me so long to say this.
+
+<br><br>
+
+But now that I'm leaving, I didn't want to go without telling you how I feel.
+
+Whatever your answer is, I'll respect it.
+
+I just didn't want to spend the rest of my life wondering,
+
+<b>"What if?"</b>
+
+<br><br>
+
+No matter what...
+
+<br><br>
+
+<b>You'll always have a special place in my heart. ❤️</b>
+`;
+document.getElementById("afterConfession").style.display = "block";
 
     }
+function nextPage(){
 
+document.getElementById("result").style.display="none";
+
+document.getElementById("datePage").style.display="block";
+
+}
+
+function leaveNow(){
+function leaveNow(){
+
+    document.getElementById("result").style.display = "none";
+
+    document.getElementById("datePage").style.display = "none";
+
+    document.body.innerHTML = `
+    <div style="
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb);
+        font-family:Arial;
+        text-align:center;
+        padding:30px;
+    ">
+
+        <div style="
+            background:white;
+            padding:40px;
+            border-radius:20px;
+            box-shadow:0 10px 30px rgba(0,0,0,.2);
+            max-width:700px;
+            animation:fade .8s;
+        ">
+
+            <h1 style="color:#ff3b7d;">❤️ Thank You ❤️</h1>
+
+            <p style="
+                font-size:22px;
+                line-height:1.8;
+                color:#555;
+            ">
+
+                I guess this might be it...
+
+                <br><br>
+
+                But I just want you to know that I'll always wish the very best for you.
+
+                <br><br>
+
+                If you ever need someone to talk to, someone to help you, or someone who simply listens...
+
+                <br><br>
+
+                <b>I'll still be here for you.</b>
+
+                <br><br>
+
+                Take care of yourself. ❤️
+
+            </p>
+
+        </div>
+
+    </div>
+    `;
+}
+
+location.reload();
+
+}
+    function runAway(){
+
+const btn=document.getElementById("noDate");
+
+const x=Math.random()*300-150;
+
+const y=Math.random()*200-100;
+
+btn.style.transform=`translate(${x}px,${y}px)`;
+
+}
+    function yesDate(){
+
+document.getElementById("datePage").style.display="none";
+
+document.getElementById("yesPage").style.display="block";
+
+createHearts();
+
+}
+    function createHearts(){
+
+for(let i=0;i<120;i++){
+
+let heart=document.createElement("div");
+
+heart.className="heart";
+
+heart.innerHTML=Math.random()>0.5?"❤️":"💖";
+
+heart.style.left=Math.random()*100+"vw";
+
+heart.style.animationDuration=
+(4+Math.random()*5)+"s";
+
+heart.style.fontSize=
+(20+Math.random()*40)+"px";
+
+document.getElementById("yesPage").appendChild(heart);
+
+}
+
+}
 </script>
+
 
 </body>
 </html>
